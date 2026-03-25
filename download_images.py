@@ -13,14 +13,12 @@ DEFAULT_URL = "https://www.tuaow.top/Articles/Content/2540.html"
 DEFAULT_OUTPUT = "./images"
 DEFAULT_WORKERS = 8
 BASE_URL = "https://www.tuaow.top"
+USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
 
 
 def fetch_image_urls(page_url: str) -> list[str]:
     """Fetch all lazy-loaded image URLs from the page."""
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
-        "Referer": page_url,
-    }
+    headers = {"User-Agent": USER_AGENT, "Referer": page_url}
     resp = requests.get(page_url, headers=headers, timeout=30)
     resp.raise_for_status()
 
@@ -72,10 +70,7 @@ def main():
     urls = fetch_image_urls(args.url)
     print(f"Found {len(urls)} images, downloading to '{args.output}' with {args.workers} workers...\n")
 
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
-        "Referer": DEFAULT_URL,
-    }
+    headers = {"User-Agent": USER_AGENT, "Referer": args.url}
     tasks = [(i + 1, url, args.output, headers) for i, url in enumerate(urls)]
 
     success, failed = 0, []

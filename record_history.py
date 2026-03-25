@@ -4,15 +4,17 @@
 import json
 import os
 
-HISTORY_FILE = ".download_history.json"
+HISTORY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".download_history.json")
 
 def main():
     # 加载现有历史记录
     history = {}
-    if os.path.exists(HISTORY_FILE):
+    try:
         with open(HISTORY_FILE, "r", encoding="utf-8") as f:
             history = json.load(f)
         print(f"已加载现有历史记录，共 {len(history)} 条")
+    except (FileNotFoundError, json.JSONDecodeError):
+        pass
 
     # 获取当前目录下所有文件夹
     folders = []
@@ -22,21 +24,22 @@ def main():
 
     print(f"\n发现 {len(folders)} 个已下载的文件夹")
 
+    # Pre-build a set of known paths for O(1) lookups
+    known_paths = set()
+    for path in history.values():
+        known_paths.add(os.path.abspath(path))
+        known_paths.add(path)
+
     # 记录到历史中（使用文件夹路径作为key和value）
     added = 0
     for folder in folders:
         folder_path = os.path.abspath(folder)
-        # 检查是否已经在历史记录中
-        already_exists = False
-        for url, path in history.items():
-            if os.path.abspath(path) == folder_path or path == folder:
-                already_exists = True
-                break
-
-        if not already_exists:
+        if folder_path not in known_paths and folder not in known_paths:
             # 使用特殊标记作为key，表示这是手动添加的历史记录
             key = f"[ARCHIVED:{folder}]"
             history[key] = folder
+            known_paths.add(folder_path)
+            known_paths.add(folder)
             added += 1
             print(f"  ✓ {folder}")
 

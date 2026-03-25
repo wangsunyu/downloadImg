@@ -14,13 +14,12 @@ def convert_webp_to_jpg(webp_path, quality=95, delete_original=False):
         # 打开webp图片
         img = Image.open(webp_path)
 
-        # 如果是RGBA模式，转换为RGB（jpg不支持透明度）
+        # 如果有透明通道，合成到白色背景上（jpg不支持透明度）
         if img.mode in ('RGBA', 'LA', 'P'):
-            # 创建白色背景
-            background = Image.new('RGB', img.size, (255, 255, 255))
             if img.mode == 'P':
                 img = img.convert('RGBA')
-            background.paste(img, mask=img.split()[-1] if img.mode in ('RGBA', 'LA') else None)
+            background = Image.new('RGB', img.size, (255, 255, 255))
+            background.paste(img, mask=img.split()[-1])
             img = background
 
         # 保存为jpg
@@ -91,7 +90,7 @@ def main():
     # 转换目录
     if args.recursive:
         # 递归处理所有子目录
-        directories = [path] + [d for d in path.rglob('*') if d.is_dir() and not d.name.startswith('.')]
+        directories = [path] + [d for d in sorted(path.rglob('*/')) if d.is_dir() and not d.name.startswith('.')]
     else:
         directories = [path]
 
